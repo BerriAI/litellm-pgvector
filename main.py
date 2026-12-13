@@ -5,7 +5,6 @@ from typing import List, Optional
 from fastapi import FastAPI, HTTPException, Depends, Header
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.middleware.cors import CORSMiddleware
-from prisma import Prisma
 from dotenv import load_dotenv
 
 from models import (
@@ -22,6 +21,7 @@ from models import (
     ContentChunk
 )
 from config import settings
+from db import Database
 from embedding_service import embedding_service
 
 load_dotenv()
@@ -41,8 +41,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Global Prisma client
-db = Prisma()
+# Global database connection pool
+db = Database()
 
 security = HTTPBearer()
 
