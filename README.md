@@ -151,13 +151,10 @@ pip install -r requirements.txt
 
 ### 2. Database Setup
 
-```bash
-# Generate Prisma client
-prisma generate
-
-# Run database migrations
-prisma db push
-```
+No migration step is needed. On startup the application runs `CREATE EXTENSION IF NOT EXISTS vector`
+and creates both tables if they are missing, with the embedding column sized to
+`EMBEDDING__DIMENSIONS`. Existing tables are left as they are. The database role needs the
+right to create tables, and to create the `vector` extension unless it already exists.
 
 ### 3. Set up LiteLLM Proxy
 
@@ -212,7 +209,7 @@ The application uses two main tables:
 - `id` (string, primary key)
 - `vector_store_id` (string, foreign key)
 - `content` (string)
-- `embedding` (vector(1536))
+- `embedding` (vector(`EMBEDDING__DIMENSIONS`), default 1536)
 - `metadata` (json, optional)
 - `created_at` (timestamp)
 
