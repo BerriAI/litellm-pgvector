@@ -155,6 +155,11 @@ No migration step is needed. On startup the application runs `CREATE EXTENSION I
 and creates both tables if they are missing, with the embedding column sized to
 `EMBEDDING__DIMENSIONS`. Existing tables are left as they are. The database role needs the
 right to create tables, and to create the `vector` extension unless it already exists.
+Several instances starting at once serialize this step on an advisory lock.
+
+`DATABASE_URL` still accepts Prisma's connection URL parameters: `schema` (created if missing),
+`connection_limit`, `connect_timeout`, `pgbouncer` and `statement_cache_size` are translated to
+asyncpg options; `pool_timeout`, `socket_timeout`, `sslaccept` and `sslidentity` are ignored.
 
 ### 3. Set up LiteLLM Proxy
 
