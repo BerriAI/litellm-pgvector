@@ -1,6 +1,7 @@
 import os
 import asyncio
 import time
+from datetime import datetime
 from typing import List, Optional
 from fastapi import FastAPI, HTTPException, Depends, Header
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
@@ -25,6 +26,18 @@ from config import settings
 from embedding_service import embedding_service
 
 load_dotenv()
+
+
+def to_epoch_seconds(value):
+    """Convert a datetime or ISO-8601 string from the database into epoch seconds."""
+    if value is None:
+        return None
+    if isinstance(value, datetime):
+        return int(value.timestamp())
+    if isinstance(value, str):
+        return int(datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp())
+    raise TypeError(f"Unsupported timestamp type: {type(value)!r}")
+
 
 app = FastAPI(
     title="OpenAI Vector Stores API",
@@ -108,8 +121,8 @@ async def create_vector_store(
         
         # Convert to response format
         created_at = int(vector_store["created_at_timestamp"])
-        expires_at = int(vector_store["expires_at"].timestamp()) if vector_store.get("expires_at") else None
-        last_active_at = int(vector_store["last_active_at"].timestamp()) if vector_store.get("last_active_at") else None
+        expires_at = to_epoch_seconds(vector_store.get("expires_at"))
+        last_active_at = to_epoch_seconds(vector_store.get("last_active_at"))
         
         return VectorStoreResponse(
             id=vector_store["id"],
@@ -183,8 +196,8 @@ async def list_vector_stores(
         vector_stores = []
         for row in results:
             created_at = int(row["created_at_timestamp"])
-            expires_at = int(row["expires_at"].timestamp()) if row.get("expires_at") else None
-            last_active_at = int(row["last_active_at"].timestamp()) if row.get("last_active_at") else None
+            expires_at = to_epoch_seconds(row.get("expires_at"))
+            last_active_at = to_epoch_seconds(row.get("last_active_at"))
             
             vector_store = VectorStoreResponse(
                 id=row["id"],
